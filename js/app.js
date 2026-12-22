@@ -432,37 +432,21 @@ function createReelSlide(photo, index) {
           </span>
           <span>Prompt</span>
         </button>
-
-        <button type="button" class="rail-btn btn-rail-zoom" aria-label="Full screen photo">
-          <span class="rail-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="15 3 21 3 21 9" />
-              <polyline points="9 21 3 21 3 15" />
-              <line x1="21" y1="3" x2="14" y2="10" />
-              <line x1="3" y1="21" x2="10" y2="14" />
-            </svg>
-          </span>
-          <span>Zoom</span>
-        </button>
       </div>
     </div>
   `;
 
-  const imgEl = slide.querySelector(".reel-media");
   const copyInlineBtn = slide.querySelector(".btn-copy-inline");
   const fullPromptBtn = slide.querySelector(".btn-full-prompt");
   const railCopyBtn = slide.querySelector(".btn-rail-copy");
   const railDownloadBtn = slide.querySelector(".btn-rail-download");
   const railPromptBtn = slide.querySelector(".btn-rail-prompt");
-  const railZoomBtn = slide.querySelector(".btn-rail-zoom");
 
-  imgEl.addEventListener("click", () => slide.classList.toggle("fit-contain"));
   copyInlineBtn.addEventListener("click", () => copyPrompt(photo.prompt, copyInlineBtn));
   railCopyBtn.addEventListener("click", () => copyPrompt(photo.prompt, null));
   fullPromptBtn.addEventListener("click", () => openPromptSheet(photo));
   railPromptBtn.addEventListener("click", () => openPromptSheet(photo));
   railDownloadBtn.addEventListener("click", () => downloadPhoto(photo.image_url, photo.title, railDownloadBtn));
-  railZoomBtn.addEventListener("click", () => openLightbox(photo.image_url, photo.title));
 
   return slide;
 }

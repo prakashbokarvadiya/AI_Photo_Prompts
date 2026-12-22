@@ -460,9 +460,6 @@ function createAdminSlide(photo, index) {
     </div>
   `;
 
-  const imgEl = slide.querySelector(".reel-media");
-  imgEl.addEventListener("click", () => slide.classList.toggle("fit-contain"));
-
   slide.querySelector(".btn-toggle-pub").addEventListener("click", () => togglePublish(photo));
   slide.querySelector(".btn-edit").addEventListener("click", () => openEditSheet(photo));
   slide.querySelector(".btn-delete").addEventListener("click", () => openDeleteSheet(photo));
