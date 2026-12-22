@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060609" />
+  <title>AI Prompts — AI Photo &amp; Prompt Gallery</title>
+  <meta name="description" content="Browse AI-generated 4:5 photos, swipe through Reels, copy full prompts, and download high-res visuals." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Scrollable 4:5 Home Page (Photo + Title Grid) -->
+  <div id="homeView" class="home-view">
+    <div id="configBanner" class="config-banner hidden" style="position: static; margin: 10px 14px 0;">
+      <strong>Setup required:</strong> Update <code>js/config.js</code> with your Supabase credentials.
+    </div>
+
+    <header class="home-header">
+      <div class="home-header-top">
+        <a href="index.html" class="brand" id="homeBrandLink">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="m21 15-5-5L5 21" />
+            </svg>
+          </span>
+          <span class="brand-text">AI <span>Prompts</span></span>
+        </a>
+
+        <div class="topbar-actions">
+          <button id="openReelsModeBtn" type="button" class="icon-pill-btn hidden" aria-label="Open Reels view">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <polygon points="10 8 16 12 10 16 10 8" />
+            </svg>
+            <span>Reels</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="Search photo title or prompt..."
+          aria-label="Search AI photos and prompts"
+        />
+        <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search">
+          &times;
+        </button>
+      </div>
+
+      <div id="categoryBar" class="filter-pills-row hidden" style="margin-top: 8px;" role="tablist" aria-label="Category filters"></div>
+    </header>
+
+    <main class="home-main">
+      <div id="homeMeta" class="home-meta hidden">
+        <span id="homeCount"></span>
+        <span>Tap any photo to open prompt</span>
+      </div>
+
+      <div id="loadingState" class="home-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Loading AI Prompts...</h2>
+        <p>Fetching published photos from Supabase.</p>
+      </div>
+
+      <div id="emptyState" class="home-state hidden">
+        <h2 id="emptyTitle">No photos found</h2>
+        <p id="emptyDesc">Try clearing your search or check back soon.</p>
+        <button id="retryBtn" type="button" class="btn btn-primary hidden">Try Again</button>
+        <button id="resetSearchBtn" type="button" class="btn btn-secondary hidden">Show All Photos</button>
+      </div>
+
+      <div id="homeGrid" class="home-grid hidden"></div>
+    </main>
+  </div>
+
+  <!-- Reels-Style Vertical Swipe Viewer (Opens on Photo Tap) -->
+  <div id="reelsView" class="reels-shell hidden">
+    <header class="reels-topbar">
+      <div class="topbar-row">
+        <button id="backToHomeBtn" type="button" class="icon-pill-btn" aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <span class="brand-text" style="font-weight: 800; font-size: 0.95rem;">AI <span>Prompts</span></span>
+
+        <span style="width: 70px;" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <main id="reelsFeed" class="reels-feed" aria-live="polite"></main>
+  </div>
+
+  <!-- Desktop Up / Down Arrows for Reels View -->
+  <div id="desktopNavArrows" class="desktop-nav-arrows hidden">
+    <button id="prevReelBtn" type="button" class="nav-arrow-btn" aria-label="Previous photo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </button>
+    <button id="nextReelBtn" type="button" class="nav-arrow-btn" aria-label="Next photo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Full Prompt Bottom Sheet -->
+  <div id="promptSheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="sheetTitle">Full AI Prompt</h2>
+        <button id="closePromptSheetBtn" type="button" class="sheet-close" aria-label="Close prompt sheet">&times;</button>
+      </div>
+      <div id="sheetDate" class="badge badge-muted" style="margin-bottom: 10px;"></div>
+      <div id="sheetPromptText" class="full-prompt-box"></div>
+      <div class="sheet-actions">
+        <button id="sheetCopyBtn" type="button" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Copy Prompt</span>
+        </button>
+        <button id="sheetDownloadBtn" type="button" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download</span>
+        </button>
+        <button id="sheetShareBtn" type="button" class="btn btn-ghost span-2">
+          Copy Direct Link to Photo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full screen photo">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close full screen">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+    <img id="lightboxImg" src="" alt="" />
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
